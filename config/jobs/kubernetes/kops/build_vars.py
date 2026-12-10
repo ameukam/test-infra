@@ -92,6 +92,24 @@ gce_distro_options = {
 }
 
 
+# Common flags applied to every AWS VPC CNI job. Without prefix
+# delegation, even modest instance types (t3.large = 33 pod IPs)
+# run out of pod IPs with  --parallel=25, causing flakes.
+AMAZON_VPC_ENV_FLAGS = [
+    "--set=cluster.spec.networking.amazonVPC.env=ENABLE_PREFIX_DELEGATION=true",
+    "--set=cluster.spec.networking.amazonVPC.env=MINIMUM_IP_TARGET=80",
+    "--set=cluster.spec.networking.amazonVPC.env=WARM_IP_TARGET=10",
+]
+
+# Common flags applied to every Cilium ENI job. Mirrors the AWS VPC CNI
+# tuning above: enable IPv4 prefix delegation and raise per-node IP
+# watermarks so a t3.large doesn't run out of pod IPs under --parallel=25.
+CILIUM_ENI_EXTRA_CONFIG_FLAGS = [
+    "--set=cluster.spec.networking.cilium.extraConfig=aws-enable-prefix-delegation=true",
+    "--set=cluster.spec.networking.cilium.extraConfig=ipam-min-allocate=80",
+    "--set=cluster.spec.networking.cilium.extraConfig=ipam-pre-allocate=10",
+]
+
 # Network plugins for periodic network plugin tests
 network_plugins_periodics = {
     "plugins": [
